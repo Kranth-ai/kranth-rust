@@ -1,0 +1,25 @@
+[package]
+name        = "kranth"
+version     = "0.1.0"
+edition     = "2021"
+description = "Stress-test ideas against hundreds of AI personas. Adversarial multi-bias debate. API-first."
+license     = "Apache-2.0"
+repository  = "https://github.com/VYLTH/kranth"
+homepage    = "https://kranth.com"
+documentation = "https://docs.rs/kranth"
+keywords    = ["kranth", "personas", "ai", "simulation", "sse"]
+categories  = ["api-bindings", "asynchronous"]
+readme      = "README.md"
+rust-version = "1.75"
+
+[dependencies]
+reqwest    = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio      = { version = "1", features = ["rt", "time", "macros"] }
+futures    = "0.3"
+thiserror  = "1"
+async-stream = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
