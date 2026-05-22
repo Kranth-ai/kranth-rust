@@ -25,6 +25,7 @@
 //! # }
 //! ```
 
+pub mod blocking;
 mod billing;
 mod client;
 mod errors;
