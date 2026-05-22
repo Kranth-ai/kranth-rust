@@ -13,11 +13,32 @@ pub(crate) fn stream_sim_events(
     sim_id: String,
 ) -> impl Stream<Item = Result<SimEvent>> {
     try_stream! {
-        let url = format!("{}/v1/sims/{}/events", client.base_url(), sim_id);
+        // Mint a short-lived stream token (SSE endpoint can't accept Bearer headers).
+        let token_url = format!("{}/v1/sims/{}/stream-token", client.base_url(), sim_id);
+        let token_resp = client
+            .http()
+            .post(&token_url)
+            .bearer_auth(client.api_key())
+            .send()
+            .await?;
+        let token_status = token_resp.status();
+        let token_bytes = token_resp.bytes().await?;
+        if !token_status.is_success() {
+            Err(Error::Api {
+                status: token_status.as_u16(),
+                code: "stream_token_failed".into(),
+                message: String::from_utf8_lossy(&token_bytes).into_owned(),
+            })?;
+        }
+        let token_json: serde_json::Value = serde_json::from_slice(&token_bytes)?;
+        let token = token_json["token"].as_str()
+            .ok_or_else(|| Error::Api { status: 502, code: "stream_token_missing".into(), message: "no token in response".into() })?
+            .to_string();
+
+        let url = format!("{}/v1/sims/{}/events?token={}", client.base_url(), sim_id, token);
         let resp = client
             .http()
             .get(url)
-            .bearer_auth(client.api_key())
             .header("accept", "text/event-stream")
             .send()
             .await?;
